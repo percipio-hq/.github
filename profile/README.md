@@ -1,4 +1,4 @@
-# Percipio 👁️
+# Percipio 📡
 
 > Room awareness system — detects, monitors, notifies.
 
@@ -12,8 +12,9 @@ Percipio is an ESP32-based device that tracks human presence, monitors environme
 - **Environment** — reads temperature, humidity and pressure (BME280)
 - **Access log** — identifies who entered the room via RFID card (MFRC522)
 - **Gestures** — swipe to navigate the built-in TTGO screen without touching it (APDS-9960)
+- **LED feedback** — green on known card, red blinking on unknown, blue for WiFi status
 - **Notifications** — Telegram push on every card scan, `/status` command on demand
-- **Dashboard** — live Next.js web UI powered by Supabase real-time subscriptions
+- **Dashboard** — live Next.js web UI powered by Firebase Firestore real-time listeners
 
 ---
 
@@ -21,8 +22,8 @@ Percipio is an ESP32-based device that tracks human presence, monitors environme
 
 | Layer | Technology |
 |---|---|
-| Firmware | C++ / Arduino (ESP32) |
-| Database | Supabase (PostgreSQL + real-time) |
+| Firmware | C++ / Arduino (ESP32, TTGO T-Display) |
+| Database | Firebase Firestore (real-time listeners) |
 | Frontend | Next.js + TypeScript |
 | Notifications | Telegram Bot API |
 
@@ -31,9 +32,9 @@ Percipio is an ESP32-based device that tracks human presence, monitors environme
 ## Repository structure
 
 ```
-room-monitor-hq/
-├── room-monitor-firmware/   # ESP32 firmware (Arduino)
-└── room-monitor-web/        # Next.js dashboard
+percipio-hq/
+├── percipio-firmware/   # ESP32 firmware (Arduino)
+└── percipio-web/        # Next.js dashboard
 ```
 
 ---
@@ -41,20 +42,22 @@ room-monitor-hq/
 ## Getting started
 
 ### Firmware
-1. Copy `config.h.example` → `config.h` and fill in your WiFi credentials and API keys
+1. Copy `main/config.h.example` → `main/config.h` and fill in WiFi credentials and API keys
 2. Open `main/main.ino` in Arduino IDE
-3. Flash to TTGO T-Display (ESP32)
+3. Select board: **NodeMCU-32s** under ESP32 Arduino
+4. Flash to TTGO T-Display
 
 ### Web
 ```bash
-cd room-monitor-web
-cp .env.example .env.local   # add Supabase keys
+cd percipio-web
+cp .env.local.example .env.local   # add Firebase keys
 npm install
 npm run dev
 ```
 
-### Database
-Run the SQL schema from `room-monitor-firmware/main/schema.sql` in your Supabase project, then enable real-time on all three tables.
+### Firebase
+Create three Firestore collections: `sensor_readings`, `radar_targets`, `rfid_events`.
+Real-time is built-in via `onSnapshot()` — no extra setup needed.
 
 ---
 
